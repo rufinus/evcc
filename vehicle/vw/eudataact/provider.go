@@ -1,6 +1,7 @@
 package eudataact
 
 import (
+	"encoding/json"
 	"strconv"
 	"strings"
 	"time"
@@ -194,4 +195,23 @@ func (v *Provider) GetLimitSoc() (int64, error) {
 	}
 
 	return 0, api.ErrNotAvailable
+}
+
+var _ api.VehiclePosition = (*Provider)(nil)
+
+// Position implements the api.VehiclePosition interface
+func (v *Provider) Position() (float64, float64, error) {
+	data, err := v.statusG()
+	if err != nil {
+		return 0, 0, err
+	}
+
+	if p := lookup(data, FieldPersLocation); p != nil {
+		var coord []float64
+		if err := json.Unmarshal([]byte(p.Value), &coord); err == nil && len(coord) == 2 {
+			return coord[0], coord[1], nil
+		}
+	}
+
+	return 0, 0, api.ErrNotAvailable
 }

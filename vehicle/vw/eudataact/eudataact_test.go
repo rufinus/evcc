@@ -237,6 +237,21 @@ func TestSocBatteryStateReportOnlyFallbackField(t *testing.T) {
 	assert.Equal(t, 40.0, soc)
 }
 
+func TestPositionEnyaqField(t *testing.T) {
+	data := []point{{Key: "62a0652d-2dae-32af-9404-4879cf6f669a", Name: FieldPersLocation, Value: "[48.208174,16.373819]"}}
+
+	lat, lon, err := testProvider(data).Position()
+	require.NoError(t, err)
+	assert.Equal(t, 48.208174, lat)
+	assert.Equal(t, 16.373819, lon)
+
+	// malformed or wrong-length coordinate values must not be reported as a position
+	for _, v := range []string{"invalid", "[48.208174]", "[48.208174,16.373819,157]"} {
+		_, _, err := testProvider([]point{{Name: FieldPersLocation, Value: v}}).Position()
+		assert.ErrorIs(t, err, api.ErrNotAvailable, "value=%q", v)
+	}
+}
+
 // TestPoints guards that a data point with a generic field name ("value") is
 // stored once yet found by both its unique key and its name.
 func TestPoints(t *testing.T) {

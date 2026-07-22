@@ -146,6 +146,9 @@ const (
 
 	// time
 	FieldRemainingTime = "remaining_charging_time"
+
+	// position
+	FieldPersLocation = "persLocation" // Skoda Enyaq position, "[lat,lon]"
 )
 
 // contentDatasets returns the content datasets, sorted oldest to newest. The
